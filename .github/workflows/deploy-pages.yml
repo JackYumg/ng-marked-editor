@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: read
+      # 自动启用 Pages 需要 pages: write 权限
+      pages: write
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
@@ -34,6 +35,9 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          # 仓库尚未启用 Pages 时自动创建站点，构建源设为 GitHub Actions
+          enablement: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
