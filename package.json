@@ -7,6 +7,7 @@
     "start:ssr": "ng serve demo",
     "build:lib": "ng build ng-marked-editor",
     "build:demo": "ng build demo",
+    "build:demo:pages": "ng build demo --configuration production --output-mode static --base-href /ng-marked-editor/ --deploy-url /ng-marked-editor/",
     "build": "ng build ng-marked-editor && ng build demo",
     "watch:lib": "ng build ng-marked-editor --watch --configuration development",
     "serve:ssr": "node dist/demo/server/server.mjs",
