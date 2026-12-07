@@ -150,3 +150,12 @@ pnpm watch:lib
 ```
 
 详细组件 API 见 [组件库文档](projects/ng-marked-editor/README.md)。
+
+## 问题反馈与功能建议
+
+欢迎通过 [GitHub Issues](https://github.com/JackYumg/ng-marked-editor/issues) 提交问题：
+
+- **Bug 反馈**：请附上复现步骤、期望结果、实际结果及运行环境（Angular 版本、浏览器、操作系统等）。收到后会尽快排查并修复。
+- **功能建议**：请说明使用场景与期望效果，评估后会尽快补充相关功能。
+
+也欢迎直接提交 Pull Request 参与改进。
