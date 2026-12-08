@@ -1,0 +1,22 @@
+{
+  "name": "@ng-marked-editor/ai-openai",
+  "version": "0.1.0",
+  "description": "OpenAI-compatible SSE adapter for @ng-marked-editor/ai-core.",
+  "license": "MIT",
+  "homepage": "https://jackyumg.github.io/ng-marked-editor/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackYumg/ng-marked-editor.git",
+    "directory": "projects/ai-openai"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@ng-marked-editor/ai-core": "workspace:*"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}

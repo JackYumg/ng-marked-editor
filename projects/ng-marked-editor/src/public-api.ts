@@ -19,4 +19,5 @@ export * from './lib/utils/textarea-selection.service';
 
 // 类型与常量
 export * from './lib/types/editor';
+export * from './lib/ai/ai-document';
 export * from './lib/data';

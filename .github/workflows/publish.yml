@@ -4,6 +4,18 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      package:
+        description: 选择要发布的包；all 表示全部
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - ng-marked-editor
+          - ai-core
+          - ai-openai
+          - ai-angular
 
 permissions:
   contents: read
@@ -29,4 +41,23 @@ jobs:
 
       - run: pnpm exec ng build ng-marked-editor
 
+      - run: pnpm exec ng build ai-core
+
+      - run: pnpm exec ng build ai-openai
+
+      - run: pnpm exec ng build ai-angular
+
+      - run: node scripts/prepare-ai-publish.mjs
+
+      # 按依赖顺序发布；重复执行时已存在版本会返回 EPUBLISHCONFLICT。
       - run: npm publish ./dist/ng-marked-editor --provenance --access public
+        if: github.event_name == 'release' || inputs.package == 'all' || inputs.package == 'ng-marked-editor'
+
+      - run: npm publish ./dist/ai-core --provenance --access public
+        if: github.event_name == 'release' || inputs.package == 'all' || inputs.package == 'ai-core'
+
+      - run: npm publish ./dist/ai-openai --provenance --access public
+        if: github.event_name == 'release' || inputs.package == 'all' || inputs.package == 'ai-openai'
+
+      - run: npm publish ./dist/ai-angular --provenance --access public
+        if: github.event_name == 'release' || inputs.package == 'all' || inputs.package == 'ai-angular'

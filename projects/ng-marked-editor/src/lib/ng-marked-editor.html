@@ -7,6 +7,7 @@
         <ng-container>
             <div class="md-editor-divider" [class.hidden]="!editorState.preview || editorState.code"></div>
             <lib-ng-marked-preview class="md-editor-preview" [theme]="theme" [scrollH]="scrollH" [context]="value"
+                [renderInterval]="aiPreviewActive ? 100 : 0"
                 [class.hidden]="!editorState.preview || editorState.code" (scrollEvent)="scrollEvent($event)"
                 (valueChange)="previewValueChange($event)"></lib-ng-marked-preview>
         </ng-container>

@@ -39,6 +39,24 @@
                 <input type="checkbox" [(ngModel)]="readonly">
                 <span>只读模式</span>
             </label>
+            <label class="field">
+                <input type="checkbox" [(ngModel)]="aiAnimation" (ngModelChange)="refreshAiOptions()">
+                <span>AI 增量动画</span>
+            </label>
+            <label class="field">
+                <input type="checkbox" [(ngModel)]="showReasoning" (ngModelChange)="refreshAiOptions()">
+                <span>显示 AI 思考过程</span>
+            </label>
+            <label class="field">
+                <span>Mock 流模式</span>
+                <select [(ngModel)]="mockMode" aria-label="Mock 流模式">
+                    <option value="success">成功生成</option>
+                    <option value="error">模拟失败</option>
+                </select>
+            </label>
+            <p class="hint">
+                AI 示例使用本地 Mock 流，不需要密钥。真实接入时请通过宿主后端代理保护 API Key。
+            </p>
             <p class="hint">
                 打开「自定义文件上传」后，插入图片会调用演示中的 <code>fileUploadChange</code>。
             </p>
@@ -57,7 +75,8 @@
         </aside>
 
         <section class="demo-editor">
-            <ng-marked-editor [(ngModel)]="markdown" [theme]="theme" [readonly]="readonly" [option]="option"
+            <ai-editor-bar class="demo-ai" [editor]="editor!" [options]="aiOptions" [theme]="theme"></ai-editor-bar>
+            <ng-marked-editor #markdownEditor [(ngModel)]="markdown" [theme]="theme" [readonly]="readonly" [option]="option"
                 [fileUploadChange]="fileUploadChange" (saveChange)="onSave($event)"></ng-marked-editor>
         </section>
     </main>

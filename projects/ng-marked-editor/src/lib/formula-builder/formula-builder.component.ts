@@ -11,7 +11,8 @@ import {
   inject
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { SafeHtml } from '@angular/platform-browser';
+import { HtmlSanitizerService } from '../core/html-sanitizer.service';
 import katex from 'katex';
 import { NgMarkedEditorService } from '../services/ng-marked-editor.service';
 import { isDarkTheme, ThemeType } from '../types/editor';
@@ -45,7 +46,7 @@ export class FormulaBuilderComponent implements OnInit, OnDestroy {
   @Input()
   private ngMarkedEditorService?: NgMarkedEditorService;
 
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly sanitizer = inject(HtmlSanitizerService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   defaultStyle = {
@@ -54,7 +55,7 @@ export class FormulaBuilderComponent implements OnInit, OnDestroy {
   };
 
   latex = '';
-  previewHtml: SafeHtml = this.sanitizer.bypassSecurityTrustHtml('');
+  previewHtml: SafeHtml = this.sanitizer.sanitize('');
   previewError = '';
 
   readonly groups: FormulaSymbolGroup[] = [
@@ -251,7 +252,7 @@ export class FormulaBuilderComponent implements OnInit, OnDestroy {
   private renderPreview(): void {
     const source = this.latex.trim();
     if (!source) {
-      this.previewHtml = this.sanitizer.bypassSecurityTrustHtml('');
+      this.previewHtml = this.sanitizer.sanitize('');
       this.previewError = '';
       this.cdr.markForCheck();
       return;
@@ -259,10 +260,10 @@ export class FormulaBuilderComponent implements OnInit, OnDestroy {
 
     try {
       const html = katex.renderToString(source, { displayMode: true, throwOnError: true });
-      this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(html);
+      this.previewHtml = this.sanitizer.sanitize(html);
       this.previewError = '';
     } catch (error: unknown) {
-      this.previewHtml = this.sanitizer.bypassSecurityTrustHtml('');
+      this.previewHtml = this.sanitizer.sanitize('');
       this.previewError = error instanceof Error ? error.message : String(error);
     }
     this.cdr.markForCheck();

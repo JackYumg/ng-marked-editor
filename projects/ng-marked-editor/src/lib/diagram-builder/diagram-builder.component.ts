@@ -13,7 +13,8 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { SafeHtml } from '@angular/platform-browser';
+import { HtmlSanitizerService } from '../core/html-sanitizer.service';
 import { PlatformService } from '../core/platform.service';
 import { NgMarkedEditorService } from '../services/ng-marked-editor.service';
 import { isDarkTheme, ThemeType } from '../types/editor';
@@ -195,7 +196,7 @@ function detectDiagramType(source: string): DiagramType | null {
 })
 export class DiagramBuilderComponent implements OnInit, OnChanges, OnDestroy {
   private readonly platform = inject(PlatformService);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly sanitizer = inject(HtmlSanitizerService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   @Input()
@@ -510,7 +511,7 @@ export class DiagramBuilderComponent implements OnInit, OnChanges, OnDestroy {
       const mermaid = (await import('mermaid')).default;
       mermaid.initialize({
         startOnLoad: false,
-        securityLevel: 'loose',
+        securityLevel: 'strict',
         theme: 'base',
         themeVariables: buildMermaidThemeVariables(el, this.theme)
       });
@@ -518,7 +519,7 @@ export class DiagramBuilderComponent implements OnInit, OnChanges, OnDestroy {
       if (seq !== this.renderSeq) {
         return;
       }
-      this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(svg);
+      this.previewHtml = this.sanitizer.sanitize(svg, 'mermaid');
       this.renderError = '';
     } catch (error) {
       if (seq !== this.renderSeq) {

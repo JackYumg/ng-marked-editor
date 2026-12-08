@@ -1,5 +1,9 @@
 packages:
   - '.'
+  - 'projects/ng-marked-editor'
+  - 'projects/ai-core'
+  - 'projects/ai-openai'
+  - 'projects/ai-angular'
 
 allowBuilds:
   '@parcel/watcher': false

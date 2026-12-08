@@ -78,7 +78,9 @@ export class AppComponent {
 ```ts
 interface NgMarkedEditorOption {
   saveOption: {
-    autoSave?: boolean; // 是否每 10s 自动保存到 localStorage
+    autoSave?: boolean; // 是否自动保存到 localStorage
+    appKey?: string;    // 稳定的草稿命名空间；需要跨刷新保留时必传
+    interval?: number;  // 自动保存间隔，默认 10000ms
   };
   toolbars?: EditorToolType[]; // 工具栏项（保留字段）
   customUpload?: boolean;      // true 使用 fileUploadChange，false 使用内置上传地址
@@ -94,6 +96,68 @@ interface NgMarkedEditorOption {
 
 <ng-marked-editor [formControl]="control"></ng-marked-editor>
 ```
+
+## AIGC 流式生成（可选）
+
+主包只提供文档事务 API，不依赖任何模型协议或 AI UI。需要原地 AI 指令条时，额外安装：
+
+```bash
+npm install @ng-marked-editor/ai-core @ng-marked-editor/ai-angular
+# 使用 OpenAI Chat Completions 兼容接口时再安装
+npm install @ng-marked-editor/ai-openai
+```
+
+最小接入示例：
+
+```ts
+import { Component, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NgMarkedEditorComponent } from 'ng-marked-editor';
+import {
+  AiEditorBarComponent,
+  AiEditorOptions,
+  createInstructionMessages
+} from '@ng-marked-editor/ai-angular';
+import { OpenAiCompatibleAdapter } from '@ng-marked-editor/ai-openai';
+
+@Component({
+  imports: [FormsModule, NgMarkedEditorComponent, AiEditorBarComponent],
+  template: `
+    <ai-editor-bar [editor]="editor" [options]="aiOptions" [theme]="theme" />
+    <ng-marked-editor #editor [(ngModel)]="markdown" [theme]="theme" />
+  `
+})
+export class AiEditorDemoComponent {
+  @ViewChild('editor', { static: true }) editor!: NgMarkedEditorComponent;
+  markdown = '';
+  theme = 'default' as const;
+
+  aiOptions: AiEditorOptions = {
+    // 生产环境建议让 baseUrl 指向自己的后端代理，由代理注入密钥。
+    adapter: new OpenAiCompatibleAdapter({
+      baseUrl: '/api/ai',
+      model: 'your-model'
+    }),
+    prepareRequest: (context) => ({
+      // 默认只发送指令和选中文本；需要全文时由宿主显式加入 context.documentValue。
+      messages: createInstructionMessages(context)
+    })
+  };
+}
+```
+
+行为约定：
+
+- 有选区时替换选区，无选区时在光标处插入；生成期间的增量预览不会逐次写入撤销栈。
+- 接受后只产生一次撤销记录；拒绝会恢复生成前文档和原选区。
+- 生成期间若外部修改了 `value`，文档事务会失效，不会覆盖用户的新内容；冲突分支中的 AI 临时历史会被清理，避免撤销/重做复活临时值。
+- 思考过程只显示在独立折叠区，不进入 Markdown 正文；`[theme]` 应与编辑器保持一致。
+- 只读或禁用时不能开始生成，生成过程中变为只读/禁用后也不能继续写入或接受；组件销毁时会取消请求并还原未确认的预览。
+- Markdown、KaTeX 与可视化 Mermaid 预览统一经过共享 HTML/SVG 消毒：移除脚本、事件属性、危险 URL、外部对象与危险 SVG 动画，Mermaid 使用 strict 模式，并在浏览器水合后保留安全的 KaTeX MathML（SSR 原始 HTML 保留视觉公式，不承诺完整 MathML）；宿主若通过 `useRender` 自定义输出，仍需自行保证扩展内容可信。
+- `animation: false` 关闭打字机增量的视觉动画；流式预览仍按协议增量更新，系统“减少动态效果”偏好会自动生效。
+- 服务端只渲染初始指令条，不发起模型请求；`prepareRequest` 和流式请求应仅在用户交互后执行。
+
+更底层的会话状态机、自定义模型适配器和完整配置见 [ai-angular 接入文档](https://github.com/JackYumg/ng-marked-editor/blob/main/projects/ai-angular/README.md)、[ai-core 文档](https://github.com/JackYumg/ng-marked-editor/blob/main/projects/ai-core/README.md) 与 [ai-openai 文档](https://github.com/JackYumg/ng-marked-editor/blob/main/projects/ai-openai/README.md)。
 
 ## 工具项
 

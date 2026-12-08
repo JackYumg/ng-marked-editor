@@ -1,5 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {
+  AiEditorBarComponent,
+  AiEditorOptions,
+  createInstructionMessages
+} from '@ng-marked-editor/ai-angular';
+import { AiStreamEvent, AiStreamRequest } from '@ng-marked-editor/ai-core';
 import { isDarkTheme, NgMarkedEditorComponent, NgMarkedEditorOption, ThemeType } from 'ng-marked-editor';
 
 const THEME_GROUPS: { label: string; themes: { value: ThemeType; label: string }[] }[] = [
@@ -104,11 +110,13 @@ C --> E[客户端 hydration 后渲染 SVG]
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, NgMarkedEditorComponent],
+  imports: [FormsModule, NgMarkedEditorComponent, AiEditorBarComponent],
   templateUrl: './app.html',
   styleUrl: './app.less'
 })
 export class App {
+  @ViewChild('markdownEditor') editor?: NgMarkedEditorComponent;
+
   protected readonly title = 'ng-marked-editor';
 
   markdown = INITIAL_MARKDOWN;
@@ -116,6 +124,22 @@ export class App {
   theme: ThemeType = 'default';
 
   readonly = false;
+
+  /** Mock 流模式：success 正常、error 失败；停止可在生成过程中手动触发 */
+  mockMode: 'success' | 'error' = 'success';
+  aiAnimation = true;
+  showReasoning = true;
+
+  aiOptions: AiEditorOptions = {
+    adapter: {
+      stream: (request) => createMockStream(request, () => this.mockMode)
+    },
+    prepareRequest: (context) => ({
+      messages: createInstructionMessages(context)
+    }),
+    animation: true,
+    showReasoning: true
+  };
 
   protected readonly themeGroups = THEME_GROUPS;
 
@@ -125,7 +149,9 @@ export class App {
 
   option: NgMarkedEditorOption = {
     saveOption: {
-      autoSave: false
+      autoSave: false,
+      appKey: 'aigc-demo',
+      interval: 10000
     },
     customUpload: false
   };
@@ -148,5 +174,60 @@ export class App {
 
   reset(): void {
     this.markdown = INITIAL_MARKDOWN;
+  }
+
+  /** 配置变化后重建 AI 组件选项，使动画与思考区开关立即生效 */
+  refreshAiOptions(): void {
+    this.aiOptions = {
+      ...this.aiOptions,
+      animation: this.aiAnimation,
+      showReasoning: this.showReasoning
+    };
+  }
+}
+
+/**
+ * 无密钥 Mock 流：按固定节奏输出思考与 Markdown 正文。
+ * 支持 AbortSignal，停止后不再产生事件。
+ */
+async function* createMockStream(
+  request: AiStreamRequest,
+  getMode: () => 'success' | 'error'
+): AsyncGenerator<AiStreamEvent> {
+  const sleep = (ms: number) => new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    request.signal?.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    }, { once: true });
+  });
+
+  try {
+    await sleep(220);
+    yield { type: 'reasoning-delta', text: '正在理解指令与选中内容…\n' };
+    await sleep(260);
+    yield { type: 'reasoning-delta', text: 'Mock 模式不会上传文档，也不需要 API Key。' };
+
+    if (getMode() === 'error') {
+      await sleep(260);
+      yield { type: 'error', error: new Error('模拟模型服务异常，请点击重试') };
+      return;
+    }
+
+    const chunks = [
+      '\n\n## AI 生成内容\n\n',
+      '这是一段**流式生成**的 Markdown 示例。\n\n',
+      '- 生成过程中可点击「停止」\n',
+      '- 完成后可「接受」或「拒绝」\n',
+      '- 接受后一次撤销即可还原\n\n',
+      '> 当前为本地 Mock 数据，不代表真实模型输出。\n'
+    ];
+    for (const chunk of chunks) {
+      await sleep(240);
+      yield { type: 'content-delta', text: chunk };
+    }
+    yield { type: 'done', finishReason: 'stop' };
+  } finally {
+    // 生成器结束时无需额外清理；abort 由 sleep 拒绝并由会话归一化。
   }
 }

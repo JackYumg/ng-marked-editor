@@ -10,6 +10,15 @@
     "paths": {
       "ng-marked-editor": [
         "./projects/ng-marked-editor/src/public-api.ts"
+      ],
+      "@ng-marked-editor/ai-core": [
+        "./projects/ai-core/src/public-api.ts"
+      ],
+      "@ng-marked-editor/ai-openai": [
+        "./projects/ai-openai/src/public-api.ts"
+      ],
+      "@ng-marked-editor/ai-angular": [
+        "./projects/ai-angular/src/public-api.ts"
       ]
     },
     "skipLibCheck": true,
@@ -34,6 +43,24 @@
     },
     {
       "path": "./projects/ng-marked-editor/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ai-core/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ai-core/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ai-openai/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ai-openai/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ai-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ai-angular/tsconfig.spec.json"
     }
   ]
 }

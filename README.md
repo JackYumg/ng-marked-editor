@@ -18,6 +18,7 @@
 - 自定义图片上传 / 内置上传
 - 表单集成：实现 `ControlValueAccessor`，可直接 `[(ngModel)]` / Reactive Forms
 - 自动保存到 `localStorage`（可开关）
+- 可选 AIGC 流式生成：独立 `ai-core` / `ai-openai` / `ai-angular` 包，支持思考折叠、停止、接受/拒绝和单次撤销
 - SSR 安全：服务端渲染 Markdown，Mermaid 输出占位节点，客户端 hydration 后渲染为 SVG
 
 ## 环境要求
@@ -55,6 +56,8 @@ pnpm exec ng serve demo --port 4201
 | ---- | ---- |
 | `pnpm start` | 启动 demo 开发服务器（带 SSR） |
 | `pnpm build:lib` | 构建组件库到 `dist/ng-marked-editor` |
+| `pnpm build:ai` | 依次构建 `ai-core`、`ai-openai`、`ai-angular` |
+| `pnpm prepare:publish` | 将 dist 包内的 `workspace:*` 依赖改写为实际版本 |
 | `pnpm build:demo` | 构建 demo（含 SSR 产物）到 `dist/demo` |
 | `pnpm build` | 先构建组件库，再构建 demo |
 | `pnpm serve:ssr` | 启动构建后的 SSR 服务（默认 `http://localhost:4000`） |

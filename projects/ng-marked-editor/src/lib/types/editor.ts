@@ -48,6 +48,10 @@ export function isDarkTheme(theme: ThemeType): boolean {
 // 保存的配置项
 export interface SaveOption {
   autoSave?: boolean;
+  /** 草稿命名空间；同一应用需要跨刷新恢复时应传入稳定且唯一的 key */
+  appKey?: string;
+  /** 自动保存节流间隔，默认 10000ms */
+  interval?: number;
 }
 
 // 工具条有哪些功能

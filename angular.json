@@ -144,6 +144,90 @@
           }
         }
       }
+    },
+    "ai-core": {
+      "projectType": "library",
+      "root": "projects/ai-core",
+      "sourceRoot": "projects/ai-core/src",
+      "prefix": "ai",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/ai-core/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ai-core/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "ai-openai": {
+      "projectType": "library",
+      "root": "projects/ai-openai",
+      "sourceRoot": "projects/ai-openai/src",
+      "prefix": "ai",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/ai-openai/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ai-openai/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "ai-angular": {
+      "projectType": "library",
+      "root": "projects/ai-angular",
+      "sourceRoot": "projects/ai-angular/src",
+      "prefix": "ai",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/ai-angular/tsconfig.lib.json"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/ai-angular/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }

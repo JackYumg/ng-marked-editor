@@ -31,14 +31,17 @@ export class EditorStorageService {
       .subscribe((value: string) => this.save(value));
   }
 
+  stop(): void {
+    this.saveSub?.unsubscribe();
+    this.saveSub = undefined;
+  }
+
   private save(value: string): void {
     this.platform.localStorage?.setItem(`savePath_${this.config.appkey}`, value);
   }
 
   destory(): void {
-    this.platform.localStorage?.removeItem(`savePath_${this.config.appkey}`);
-    this.saveSub?.unsubscribe();
-    this.saveSub = undefined;
+    this.stop();
   }
 
   saveImidet(value: string): void {

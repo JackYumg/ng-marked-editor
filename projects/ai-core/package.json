@@ -1,0 +1,19 @@
+{
+  "name": "@ng-marked-editor/ai-core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic streaming protocol and session state machine for ng-marked-editor AIGC.",
+  "license": "MIT",
+  "homepage": "https://jackyumg.github.io/ng-marked-editor/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackYumg/ng-marked-editor.git",
+    "directory": "projects/ai-core"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}

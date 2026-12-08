@@ -1,0 +1,26 @@
+{
+  "name": "@ng-marked-editor/ai-angular",
+  "version": "0.1.0",
+  "description": "Angular standalone AIGC command bar and reasoning panel for ng-marked-editor.",
+  "license": "MIT",
+  "homepage": "https://jackyumg.github.io/ng-marked-editor/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackYumg/ng-marked-editor.git",
+    "directory": "projects/ai-angular"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@ng-marked-editor/ai-core": "workspace:*",
+    "ng-marked-editor": "workspace:*"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}
